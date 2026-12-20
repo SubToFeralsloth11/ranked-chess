@@ -1,0 +1,109 @@
+p001 PASS: g4g6 +726cp gap 918cp | e6e7 (best defence) | g6b6 +702cp gap 888cp
+p002 PASS: g5f7 #1 unique mate
+p003 PASS: g4e5 +667cp gap 643cp | c4d5 (best defence) | e5f7 +637cp gap 726cp
+p004 PASS: d7a4 +526cp gap 519cp | d6d8 (best defence) | a8d8 +506cp gap 589cp | d1d8 (best defence) | e7d8 +518cp gap 608cp
+p005 PASS: d3h7 +530cp gap 437cp | f6h7 (best defence) | d1d6 +534cp gap 770cp
+p006 PASS: h6h7 +982cp gap 1531cp | g8h8 (best defence) | g6g7 +1744cp gap 2281cp | h8g7 (best defence) | h7h8q #10 unique mate
+p007 PASS: e7b4 +392cp gap 375cp | a3b4 (best defence) | e6b3 +364cp gap 349cp
+p008 PASS: f3f7 #1 unique mate
+p009 PASS: f6f8 #3 unique mate | g8g7 (best defence) | f1f7 #2 unique mate | g7h6 (best defence) | f8h8 #1 unique mate
+p010 PASS: h4h7 #3 unique mate | h8h7 (best defence) | f2h4 #2 unique mate | e8h5 (best defence) | h4h5 #1 unique mate
+p011 PASS: e8b5 +305cp gap 438cp | h1c1 (best defence) | b5d3 +323cp gap 295cp
+p012 PASS: e2e8 #3 unique mate | f6g8 (best defence) | e8g8 #2 unique mate | h8g8 (best defence) | e1e8 #1 unique mate
+p013 PASS: g2g4 #2 unique mate | h5h4 (best defence) | b6h6 #1 unique mate
+p014 PASS: d7d5 #2 unique mate | c4d5 (best defence) | d8d5 #1 unique mate
+p015 PASS: d2g5 #2 unique mate | d8e8 (best defence) | d1d8 #1 unique mate
+p016 PASS: g2g3 #1 unique mate
+p017 PASS: a7f7 #3 unique mate | g8h8 (best defence) | f7f8 #2 unique mate | f6g8 (best defence) | e5f7 #1 unique mate
+p018 PASS: e1f3 #3 unique mate | h3f3 (best defence) | g6b1 #2 unique mate | f3d1 (best defence) | b1d1 #1 unique mate
+p019 PASS: f5d3 #3 unique mate | f1g1 (best defence) | e6e1 #2 unique mate | f3e1 (best defence) | e8e1 #1 unique mate
+p020 PASS: e2f3 +386cp gap 735cp | e4c2 (best defence) | d8d4 +403cp gap 1168cp | e6e5 (best defence) | d4e5 +439cp gap 340cp
+p021 PASS: d1h5 +371cp gap 340cp | g7g6 (best defence) | e5g6 +374cp gap 586cp | h7g6 (best defence) | h5h8 +372cp gap 541cp
+p022 PASS: d7e6 +416cp gap 447cp | g8g7 (best defence) | e1b1 +413cp gap 976cp
+p023 PASS: c3d4 +721cp gap 350cp | g1f1 (best defence) | c8c1 +686cp gap 729cp
+p024 PASS: h4f6 +374cp gap 301cp | e7f6 (best defence) | d1g4 +394cp gap 426cp
+p025 PASS: g5h5 +395cp gap 725cp | g7g6 (best defence) | e5g6 +389cp gap 612cp | h7g6 (best defence) | h5h8 +380cp gap 380cp
+p026 PASS: g6g2 +587cp gap 919cp | e2d3 (best defence) | f8f1 +569cp gap 817cp
+p027 PASS: c8f8 +477cp gap 759cp | f6g5 (best defence) | h3h4 +451cp gap 424cp | g5h4 (best defence) | f8f4 +413cp gap 722cp
+p028 PASS: g5f5 #2 unique mate | f7g8 (best defence) | e1e8 #1 unique mate
+p029 PASS: d5g8 #3 unique mate | e7d8 (best defence) | g8d8 #2 unique mate | b8b7 (best defence) | d8c8 #1 unique mate
+p030 PASS: d8d1 +436cp gap 1003cp | g1g2 (best defence) | f7e6 +428cp gap 427cp
+p031 PASS: f2g1q +875cp gap 875cp | f1g1 (best defence) | e1g1 +1107cp gap 1238cp
+p032 PASS: d1f1 #2 unique mate | g2f1 (best defence) | g6g1 #1 unique mate
+p033 PASS: g5e6 +328cp gap 546cp | g8h8 (best defence) | e6d8 +330cp gap 427cp
+p034 PASS: d1h5 +422cp gap 512cp | g7g6 (best defence) | e5g6 +423cp gap 641cp | h7g6 (best defence) | h5h8 +436cp gap 603cp
+p035 PASS: f3f5 +567cp gap 700cp | e7f6 (best defence) | e5d7 +589cp gap 935cp | f8e7 (best defence) | d7f6 +569cp gap 729cp
+p036 PASS: d3f2 #3 unique mate | h1g1 (best defence) | f2h3 #2 unique mate | g1f1 (best defence) | a7f2 #1 unique mate
+p037 PASS: c4b5 +528cp gap 515cp | c6b5 (best defence) | b8b5 +514cp gap 1000cp
+p038 PASS: b5f1 #2 unique mate | g1f1 (best defence) | e8e1 #1 unique mate
+p039 PASS: c8b7 +582cp gap 597cp | d8b7 (best defence) | a5a6 +597cp gap 1085cp | b7c5 (best defence) | a6a7 +576cp gap 1027cp
+p040 PASS: a7a8 +349cp gap 422cp | c8d7 (best defence) | a8d8 +349cp gap 413cp
+p041 PASS: f6h8 #1 unique mate
+p042 PASS: c6c8 #3 unique mate | g8f7 (best defence) | f3g5 #2 unique mate | f7e7 (best defence) | f1f7 #1 unique mate
+p043 PASS: e5d4 +591cp gap 609cp | g1h1 (best defence) | g6e4 +788cp gap 713cp
+p044 PASS: c2e2 +637cp gap 1052cp | f1e2 (best defence) | h3h2 +637cp gap 1046cp
+p045 PASS: c3c2 +362cp gap 362cp | e4c4 (best defence) | d3d4 +525cp gap 474cp | c4d4 (best defence) | c2c1q +410cp gap 399cp
+p046 PASS: e5f6 +526cp gap 483cp | e7f6 (best defence) | d2d7 +519cp gap 519cp
+p047 PASS: g2b7 +466cp gap 373cp | c8b7 (best defence) | a4d7 +449cp gap 844cp
+p048 PASS: b6f2 +347cp gap 917cp | g1h1 (best defence) | f2b2 +323cp gap 872cp | a1d1 (best defence) | b2g7 +367cp gap 265cp
+p049 PASS: c4f7 #2 unique mate | e8e7 (best defence) | c3d5 #1 unique mate
+p050 PASS: g6g3 #3 unique mate | f2g3 (best defence) | g8g3 #2 unique mate | g1h1 (best defence) | f5h3 #1 unique mate
+p051 PASS: d3g6 #1 unique mate
+p052 PASS: g4g5 +417cp gap 417cp | h6g5 (best defence) | e3g5 +486cp gap 807cp
+p053 PASS: h5f4 +331cp gap 412cp | f1f4 (best defence) | e6h6 +329cp gap 481cp | h2g1 (best defence) | h6g6 +306cp gap 454cp
+p054 PASS: f7h6 #3 unique mate | g7h6 (best defence) | c2g6 #2 unique mate | g8h8 (best defence) | e5f7 #1 unique mate
+p055 PASS: g6b1 +334cp gap 309cp | g1h2 (best defence) | b2e5 +349cp gap 349cp | f3e5 (best defence) | b1b3 +346cp gap 886cp
+p056 PASS: f4h5 #2 unique mate | g6h5 (best defence) | d2g5 #1 unique mate
+p057 PASS: c7c5 +593cp gap 671cp | f5c5 (best defence) | e1d3 +557cp gap 1188cp | f2f3 (best defence) | d3c5 +539cp gap 954cp
+p058 PASS: g4f4 #3 unique mate | c5e5 (best defence) | f4e5 #2 unique mate | b8c8 (best defence) | e5c7 #1 unique mate
+p059 PASS: d4f3 +555cp gap 555cp | e1f1 (best defence) | f3g5 +568cp gap 259cp
+p060 PASS: f6h8 +387cp gap 542cp | b7c8 (best defence) | h8c8 +391cp gap 343cp | b8c8 (best defence) | b2a3 +425cp gap 415cp
+p061 PASS: e4d3 +355cp gap 386cp | f1e1 (best defence) | g6g1 +285cp gap 368cp | e1d2 (best defence) | g1a1 +334cp gap 572cp
+p062 PASS: e1e8 +376cp gap 933cp | g8g7 (best defence) | e8e4 +371cp gap 618cp | g4f5 (best defence) | e4f4 +365cp gap 611cp
+p063 PASS: b1b3 +582cp gap 521cp | d2d3 (best defence) | f8f3 +564cp gap 510cp | e3f3 (best defence) | b3d3 +553cp gap 1288cp
+p064 PASS: d5e7 +449cp gap 414cp | g8h8 (best defence) | g5d2 +458cp gap 408cp
+p065 PASS: d6d8 #3 unique mate | c8d8 (best defence) | d1d8 #2 unique mate | a2g8 (best defence) | e5f7 #1 unique mate
+p066 PASS: g6h4 +354cp gap 302cp | f3g3 (best defence) | f6h5 +358cp gap 358cp | e3b6 (best defence) | h5g3 +353cp gap 327cp
+p067 PASS: a2d2 #1 unique mate
+p068 PASS: d7d6 +332cp gap 352cp | e4e8 (best defence) | d6f8 +347cp gap 100345cp
+p069 PASS: f7f8 #3 unique mate | d7f8 (best defence) | h5f7 #2 unique mate | g8h8 (best defence) | f7f8 #1 unique mate
+p070 PASS: b8b3 +476cp gap 465cp | d3b3 (best defence) | c7c4 +527cp gap 864cp | c1b1 (best defence) | c4b3 +586cp gap 959cp
+p071 PASS: e2e1 +556cp gap 549cp | d3e1 (best defence) | g3f2 +473cp gap 1142cp
+p072 PASS: f2f8 #3 unique mate | c8f8 (best defence) | d5e7 #2 unique mate | g8h8 (best defence) | f1f8 #1 unique mate
+p073 PASS: e2a6 +300cp gap 453cp | f7f6 (best defence) | a6c8 +414cp gap 521cp | b4b1 (best defence) | f2f1 +316cp gap 316cp
+p074 PASS: c3b4 +539cp gap 521cp | a4b4 (best defence) | b3b2 +478cp gap 1003cp | b4c3 (best defence) | b2b1q +531cp gap 524cp
+p075 PASS: c3b5 +399cp gap 341cp | a6b5 (best defence) | c1c8 +345cp gap 661cp | e8e7 (best defence) | c8h8 +397cp gap 459cp
+p076 PASS: d6d1 #3 unique mate | e1d1 (best defence) | d7g4 #2 unique mate | d1e1 (best defence) | d8d1 #1 unique mate
+p077 PASS: f4h4 #3 unique mate | h3h4 (best defence) | d5g5 #2 unique mate | h4h3 (best defence) | d3f4 #1 unique mate
+p078 PASS: g7g5 #3 unique mate | h4h5 (best defence) | g5g4 #2 unique mate | h5h4 (best defence) | f5g5 #1 unique mate
+p079 PASS: b2b4 +370cp gap 346cp | a5b4 (best defence) | c2c3 +372cp gap 424cp | b4a5 (best defence) | d3f5 +376cp gap 338cp
+p080 PASS: d4e2 #3 unique mate | g1h1 (best defence) | b6g1 #2 unique mate | f1g1 (best defence) | g4f2 #1 unique mate
+
+Puzzles: 80   engine depth 18, MultiPV 2, gap >= 250cp, final >= 300cp or mate
+By rating band:
+     500-900: 15
+    900-1300: 25
+   1300-1700: 25
+   1700-2200: 15
+By theme:
+               Back Rank: 5
+                   Decoy: 5
+              Deflection: 5
+       Discovered Attack: 5
+            Double Check: 5
+                    Fork: 5
+           Hanging Piece: 5
+               Mate in 1: 5
+               Mate in 2: 4
+               Mate in 3: 4
+                     Pin: 4
+               Promotion: 4
+   Removing the Defender: 4
+               Sacrifice: 4
+                  Skewer: 4
+          Smothered Mate: 4
+           Trapped Piece: 4
+             Zwischenzug: 4
+By length (solver moves): {1: 6, 2: 31, 3: 43}
+
+ALL 80 PUZZLES PASSED

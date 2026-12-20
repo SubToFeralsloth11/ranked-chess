@@ -111,6 +111,7 @@ func _build() -> void:
 		moves_strip = null
 	_rebuild_moves()
 	_refresh_cards()
+	_fit_actions.call_deferred()
 	if review != null and review.done:
 		_enter_review(review_ply)
 
@@ -175,7 +176,31 @@ func _fill_actions() -> void:
 		var b := UI.button("Menu", "ghost", "home", sz)
 		b.pressed.connect(main.show_menu)
 		actions.add_child(b)
+	_fit_actions.call_deferred()
 
+
+## Shrinks the action buttons so the row always fits its panel.
+func _fit_actions() -> void:
+	if actions == null or not is_instance_valid(actions):
+		return
+	var s: Vector2 = main.logical_size()
+	var avail := (s.x - 28.0) if main.portrait else clampf(s.x * 0.33, 330, 470) - 28.0
+	var n := 0
+	for c in actions.get_children():
+		if not c.is_queued_for_deletion():
+			n += 1
+	if n == 0:
+		return
+	var sep := 10.0
+	var each := floorf((avail - sep * (n - 1)) / n)
+	for c in actions.get_children():
+		var b := c as Button
+		if b == null or b.is_queued_for_deletion():
+			continue
+		if b.text == "":
+			var sz := clampf(each, 44.0, 64.0)
+			b.custom_minimum_size = Vector2(sz, sz)
+			b.add_theme_constant_override("icon_max_width", int(sz * 0.5))
 
 func _action(icon_name: String, tip: String, cb: Callable, sz: int) -> Button:
 	var b := UI.icon_button(icon_name, tip, sz)
@@ -597,7 +622,8 @@ func _enter_review(ply: int) -> void:
 			var b := UI.icon_button(it[0], "", 58)
 			b.pressed.connect(it[1])
 			row.add_child(b)
-		var key := UI.button("Key moment", "info", "search", 58)
+		var narrow: bool = not main.portrait and clampf(main.logical_size().x * 0.33, 330, 470) < 440
+		var key := UI.button("" if narrow else "Key moment", "info", "search", 58)
 		key.pressed.connect(func():
 			if review and review.done:
 				var k: int = review.summary(game.local_color)["key_ply"]

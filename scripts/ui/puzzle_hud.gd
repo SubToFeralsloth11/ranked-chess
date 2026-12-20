@@ -104,11 +104,12 @@ func _build() -> void:
 		v.add_child(UI.spacer())
 	_buttons = UI.hbox(10)
 	v.add_child(_buttons)
-	var hint := UI.button("Hint", "secondary", "bulb", 60)
+	var narrow: bool = not main.portrait and clampf(main.logical_size().x * 0.33, 330, 470) < 440
+	var hint := UI.button("" if narrow else "Hint", "secondary", "bulb", 60)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.pressed.connect(_hint)
 	_buttons.add_child(hint)
-	var sol := UI.button("Solution", "ghost", "search", 60)
+	var sol := UI.button("" if narrow else "Solution", "ghost", "search", 60)
 	sol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sol.pressed.connect(_solution)
 	_buttons.add_child(sol)

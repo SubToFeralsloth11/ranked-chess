@@ -1,0 +1,6 @@
+.godot/
+build/
+*.import.tmp
+__pycache__/
+*.modelz/history/
+.DS_Store

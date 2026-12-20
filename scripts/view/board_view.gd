@@ -66,6 +66,7 @@ var _pinch_zoom := 1.0
 var _check_sq := -1
 var _time := 0.0
 var _busy_anims := 0
+var last_input_was_drop := false
 
 
 func _ready() -> void:
@@ -471,8 +472,8 @@ func animate_move(m: int, sound: String, dropped: bool = false) -> float:
 	tw.tween_callback(func(): _busy_anims -= 1)
 	var total := dur + 0.3 * speed
 	if flags & ChessBoard.F_CASTLE:
-		var rf := {6: 7, 2: 0, 62: 63, 58: 56}[to]
-		var rt := {6: 5, 2: 3, 62: 61, 58: 59}[to]
+		var rf: int = {6: 7, 2: 0, 62: 63, 58: 56}[to]
+		var rt: int = {6: 5, 2: 3, 62: 61, 58: 59}[to]
 		var rook: Node3D = _pieces.get(rf)
 		if rook:
 			_pieces.erase(rf)
@@ -729,7 +730,7 @@ func select(s: int) -> void:
 			if i >= _markers.size():
 				break
 			var mk := _markers[i]
-			var capture := board.sq[t] != 0 or (t == board.ep and (p & 7) == ChessBoard.PAWN)
+			var capture: bool = board.sq[t] != 0 or (t == board.ep and (p & 7) == ChessBoard.PAWN)
 			mk.material_override = _marker_mat_ring if capture else _marker_mat_dot
 			mk.position = sq_pos(t) + Vector3(0, 0.012, 0)
 			mk.visible = true
@@ -971,6 +972,7 @@ func _on_press(pos: Vector2) -> void:
 	if _selected >= 0 and _targets.has(s):
 		var from := _selected
 		_press_sq = -2
+		last_input_was_drop = false
 		move_input.emit(from, s)
 		return
 	if s >= 0 and board != null and board.sq[s] != 0 and (board.sq[s] >> 3) == board.side and can_move_color(board.sq[s] >> 3):
@@ -995,6 +997,7 @@ func _on_release(pos: Vector2) -> void:
 		_board_mat.set_shader_parameter("hover", -1)
 		if _targets.has(to):
 			var from := _selected
+			last_input_was_drop = true
 			move_input.emit(from, to)
 			return
 		# Not a legal square: glide back home.

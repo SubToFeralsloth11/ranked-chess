@@ -262,7 +262,7 @@ func average_accuracy(last_n: int = 10) -> float:
 ## Puzzle result; returns rating delta.
 func apply_puzzle(id: String, puzzle_rating: int, solved: bool) -> int:
 	var old := int(data["puzzle_rating"])
-	var first := not data["puzzle_done"].has(id)
+	var first: bool = not data["puzzle_done"].has(id)
 	var d := 0
 	if first:
 		d = roundi(32.0 * ((1.0 if solved else 0.0) - Ranks.expected(old, puzzle_rating)))

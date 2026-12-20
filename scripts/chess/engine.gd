@@ -72,6 +72,9 @@ func analyze_board(board: ChessBoard, multipv: int = 1, max_depth: int = 64, tim
 				sc = -_search(depth - 1, -alpha - 1, -alpha, 1, true)
 				if sc > alpha and not _aborted:
 					sc = -_search(depth - 1, -INF, -alpha, 1, true)
+				elif sc >= alpha:
+					# Fail-low bound equal to alpha: rank it strictly below.
+					sc = alpha - 1
 			b.unmake()
 			if _aborted:
 				break
@@ -207,7 +210,7 @@ func _search(depth: int, alpha: int, beta: int, ply: int, allow_null: bool) -> i
 		if sc > alpha:
 			alpha = sc
 			if alpha >= beta:
-				if quiet:
+				if quiet and ply < 256:
 					_killers[ply] = m
 					_history[(m & 4095)] += depth * depth
 				break

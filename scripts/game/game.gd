@@ -72,6 +72,7 @@ func setup(cfg: Dictionary, board_view: BoardView) -> void:
 	if mode == "puzzle":
 		local_color = board.side
 	view.board = board
+	view.show_trays = mode != "puzzle"
 	view.show_legal = bool(Profile.setting("legal"))
 	view.anim_speed = float(Profile.setting("anim_speed"))
 	view.set_orientation(local_color if mode != "local" else board.side, false)
@@ -105,6 +106,8 @@ func player(c: int) -> Dictionary:
 
 
 func _update_interactive() -> void:
+	if view == null:
+		return
 	var mask := 0
 	if running:
 		for c in 2:

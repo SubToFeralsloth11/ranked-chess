@@ -28,19 +28,19 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	ui = Control.new()
-	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.theme = UI.theme()
 	layer.add_child(ui)
 	var vignette := TextureRect.new()
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vignette.texture = _vignette_tex()
 	vignette.stretch_mode = TextureRect.STRETCH_SCALE
 	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ui.add_child(vignette)
 	overlay = Control.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.theme = UI.theme()
 	var top := CanvasLayer.new()
@@ -54,6 +54,7 @@ func _ready() -> void:
 	_apply_quality()
 	_on_resize()
 	view.sync(ChessBoard.new(), true)
+	view.warmup()
 	show_menu()
 
 
@@ -161,10 +162,13 @@ func _process(dt: float) -> void:
 # --- screens ---------------------------------------------------------------------
 
 func _set_screen(c: Control) -> void:
+	for d in overlay.get_children():
+		if d is Dialog:
+			d.queue_free()
 	if screen:
 		screen.queue_free()
 	screen = c
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(c)
 	UI.pop_in(c)
 	Sfx.play("whoosh", -6.0)
@@ -242,7 +246,6 @@ func start_game(cfg: Dictionary) -> void:
 	game.abort()
 	var hud := GameHud.new(self, cfg)
 	_set_screen(hud)
-	view._t_pitch = 52.0
 	game.setup(cfg, view)
 	hud.bind_game(game)
 	hud.relayout.call_deferred()
@@ -321,7 +324,6 @@ func start_puzzles() -> void:
 	game.abort()
 	var s := PuzzleHud.new(self)
 	_set_screen(s)
-	view._t_pitch = 55.0
 	s.next_puzzle()
 
 

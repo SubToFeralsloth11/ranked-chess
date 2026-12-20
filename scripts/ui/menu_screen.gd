@@ -28,7 +28,7 @@ func relayout() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	if main.portrait:
-		scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+		scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		scroll.offset_top = s.y * 0.40
 	else:
 		scroll.anchor_bottom = 1.0

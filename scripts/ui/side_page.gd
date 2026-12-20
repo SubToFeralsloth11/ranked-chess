@@ -36,7 +36,7 @@ func relayout() -> void:
 	add_child(scroll)
 	if main.portrait:
 		for c in [bg, scroll]:
-			c.set_anchors_preset(Control.PRESET_FULL_RECT)
+			c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			c.offset_top = s.y * 0.40
 	else:
 		for c in [bg, scroll]:

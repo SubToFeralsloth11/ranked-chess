@@ -63,10 +63,10 @@ func _build() -> void:
 		var card := PlayerCard.new(c, game.players[c], compact)
 		add_child(card)
 		cards.append(card)
-	opening_label = UI.label("", 17, UI.MUTED, 700)
+	opening_label = UI.label("", 19, UI.MUTED, 700)
 	opening_label.clip_text = true
 	opening_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	status_label = UI.label("", 18, UI.TEXT, 800)
+	status_label = UI.label("", 20, UI.TEXT, 800)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	actions = UI.hbox(10)
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER

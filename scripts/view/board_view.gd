@@ -108,11 +108,13 @@ func _build_world() -> void:
 	_sky_mat.use_debanding = true
 	sky.sky_material = _sky_mat
 	_env.sky = sky
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	_env.ambient_light_energy = 0.9
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color(0.62, 0.58, 0.55)
+	_env.ambient_light_energy = 0.55
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_env.tonemap_exposure = 1.05
+	_env.tonemap_exposure = 1.0
+	_env.tonemap_white = 1.4
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.35
 	_env.glow_bloom = 0.02
@@ -125,7 +127,7 @@ func _build_world() -> void:
 
 	_sun = DirectionalLight3D.new()
 	_sun.rotation_degrees = Vector3(-58, 28, 0)
-	_sun.light_energy = 1.35
+	_sun.light_energy = 1.2
 	_sun.shadow_enabled = true
 	_sun.shadow_blur = 1.6
 	_sun.shadow_bias = 0.04
@@ -347,6 +349,9 @@ func _blob(n: Node3D) -> MeshInstance3D:
 
 
 ## Rebuilds every piece from the board instantly (new game, undo, review).
+var show_trays := true
+
+
 func sync(b: ChessBoard, intro: bool = false) -> void:
 	board = b
 	for s in _pieces:
@@ -367,7 +372,8 @@ func sync(b: ChessBoard, intro: bool = false) -> void:
 		if intro:
 			_drop_in(n, i)
 			i += 1
-	_rebuild_captures(b)
+	if show_trays:
+		_rebuild_captures(b)
 	deselect()
 
 
@@ -460,7 +466,7 @@ func animate_move(m: int, sound: String, dropped: bool = false) -> float:
 		node.position = p, 0.0, 1.0, dur)
 	if victim:
 		var color: int = victim.get_meta("color")
-		get_tree().create_timer(dur * 0.82).timeout.connect(_capture_fx.bind(victim, color ^ 1))
+		get_tree().create_timer(dur * 0.82).timeout.connect(_capture_fx.bind(victim, color ^ 1) if show_trays else _vanish.bind(victim))
 	tw.tween_callback(func():
 		node.position = b
 		Sfx.play(sound)
@@ -532,6 +538,13 @@ func _capture_fx(victim: Node3D, capturer: int) -> void:
 		Sfx.play("move", -14.0, 0.15))
 
 
+func _vanish(victim: Node3D) -> void:
+	_sparkle(victim.position + Vector3(0, 0.5, 0), Color(1.0, 0.85, 0.6))
+	var tw := create_tween()
+	tw.tween_property(victim, "scale", Vector3(0.01, 0.01, 0.01), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(victim.queue_free)
+
+
 func _land_fx(p: Vector3, size: float) -> void:
 	var ring := MeshInstance3D.new()
 	ring.mesh = _ring_mesh
@@ -583,6 +596,35 @@ func _sparkle(p: Vector3, c: Color) -> void:
 	add_child(ps)
 	ps.emitting = true
 	get_tree().create_timer(1.2).timeout.connect(ps.queue_free)
+
+
+## Draws every effect once, hidden under the table, so shaders compile
+## during loading instead of stuttering at the first capture.
+func warmup() -> void:
+	var hidden := Vector3(0, -3.0, 0)
+	_sparkle(hidden, Color.WHITE)
+	_land_fx(hidden, 1.0)
+	for mk in _markers.slice(0, 2):
+		mk.visible = true
+		mk.position = hidden
+	_markers[1].material_override = _marker_mat_ring
+	show_arrow(0, 9, Color(1, 1, 1, 0.5))
+	for a in _arrows:
+		a.position.y = -3.0
+	celebrate_at(Vector3(0, -30, 0))
+	await get_tree().create_timer(0.3).timeout
+	clear_arrows()
+	for mk in _markers:
+		mk.visible = false
+
+
+func celebrate_at(p: Vector3) -> void:
+	var before := get_child_count()
+	celebrate()
+	for i in range(before, get_child_count()):
+		var c := get_child(i)
+		if c is CPUParticles3D:
+			c.position = p
 
 
 ## Confetti burst over the board for a win.
@@ -765,7 +807,8 @@ func set_orientation(color: int, animate: bool = true) -> void:
 
 
 func reset_camera() -> void:
-	_t_pitch = 52.0 if board_rect.size.x >= board_rect.size.y else 62.0
+	var vs := get_viewport().get_visible_rect().size
+	_t_pitch = 66.0 if vs.y > vs.x else 54.0
 	_t_zoom = 1.0
 	_t_yaw = 0.0 if orientation == ChessBoard.WHITE else 180.0
 
@@ -784,11 +827,13 @@ func _fit() -> void:
 		board_rect = Rect2(Vector2.ZERO, vs)
 	var tanv := tan(deg_to_rad(cam.fov) * 0.5)
 	var pitch := deg_to_rad(_pitch)
-	var half_w := FRAME_W * 0.5 + 0.1
-	var half_h := (FRAME_W * 0.5) * sin(pitch) + 1.0 * cos(pitch) + 0.35
+	# Narrow screens may crop the outer frame a little to keep squares big.
+	var narrow := board_rect.size.x < board_rect.size.y
+	var half_w := 4.6 if narrow else FRAME_W * 0.5 + 0.15
+	var half_h := (FRAME_W * 0.5) * sin(pitch) + 1.0 * cos(pitch) + 0.4
 	var d_w := half_w * vs.y / (board_rect.size.x * tanv)
 	var d_h := half_h * vs.y / (board_rect.size.y * tanv)
-	_fit_dist = maxf(d_w, d_h) * 1.03
+	_fit_dist = maxf(d_w, d_h) * (1.02 if narrow else 1.07)
 	_offset = board_rect.get_center() - vs * 0.5
 
 

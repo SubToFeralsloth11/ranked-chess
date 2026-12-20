@@ -52,11 +52,16 @@ func relayout() -> void:
 	var s: Vector2 = main.logical_size()
 	var m := 14.0
 	if main.portrait:
-		panel.position = Vector2(m, s.y - m - panel.get_combined_minimum_size().y)
-		panel.size = Vector2(s.x - m * 2, 0)
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		panel.offset_left = m
+		panel.offset_right = -m
+		panel.offset_bottom = -m
 		await get_tree().process_frame
-		panel.position.y = s.y - m - panel.size.y
-		main.view.set_board_rect(Rect2(Vector2(0, m), Vector2(s.x, panel.position.y - m * 2)))
+		await get_tree().process_frame
+		if not is_instance_valid(panel):
+			return
+		main.view.set_board_rect(Rect2(Vector2(0, m), Vector2(s.x, s.y - panel.size.y - m * 3)))
 	else:
 		var w := clampf(s.x * 0.33, 330, 470)
 		panel.position = Vector2(s.x - w - m, m)
@@ -161,6 +166,8 @@ func next_puzzle() -> void:
 	main.view._t_pitch = 55.0
 	Sfx.play("start", -6.0)
 	_refresh()
+	if main.portrait and panel:
+		relayout()
 
 
 func _hint() -> void:
@@ -220,6 +227,8 @@ func _on_feedback(ok: bool, done: bool) -> void:
 	_info.text = "Theme: %s" % puzzle["theme"]
 	_lesson.text = puzzle["lesson"]
 	_refresh()
+	if main.portrait:
+		relayout()
 	_next.pivot_offset = _next.size * 0.5
 	var tw := _next.create_tween()
 	tw.tween_property(_next, "scale", Vector2(1.08, 1.08), 0.15)

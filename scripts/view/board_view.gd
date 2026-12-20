@@ -67,6 +67,11 @@ var _check_sq := -1
 var _time := 0.0
 var _busy_anims := 0
 var last_input_was_drop := false
+var fit_spin := false:
+	set(v):
+		if v != fit_spin:
+			fit_spin = v
+			_fit()
 
 
 func _ready() -> void:
@@ -830,6 +835,8 @@ func _fit() -> void:
 	# Narrow screens may crop the outer frame a little to keep squares big.
 	var narrow := board_rect.size.x < board_rect.size.y
 	var half_w := 4.6 if narrow else FRAME_W * 0.5 + 0.15
+	if fit_spin:
+		half_w = FRAME_W * 0.5 * 1.3
 	var half_h := (FRAME_W * 0.5) * sin(pitch) + 1.0 * cos(pitch) + 0.4
 	var d_w := half_w * vs.y / (board_rect.size.x * tanv)
 	var d_h := half_h * vs.y / (board_rect.size.y * tanv)

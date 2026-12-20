@@ -22,7 +22,7 @@ func _init(r: int = 800, sz: float = 64.0) -> void:
 
 
 func _process(dt: float) -> void:
-	if Ranks.tier_index(rating) >= 5 and is_visible_in_tree():
+	if Ranks.tier_index(rating) >= 5 and size.x >= 40.0 and is_visible_in_tree():
 		shine = fmod(shine + dt * 0.5, 1.0)
 		queue_redraw()
 
@@ -71,7 +71,7 @@ func _draw() -> void:
 			hl.append(p)
 	if hl.size() >= 3:
 		draw_colored_polygon(hl, Color(g, 0.25))
-	if shine > 0.0:
+	if shine > 0.0 and w >= 40.0:
 		var x := lerpf(-w * 0.3, w * 1.3, shine)
 		draw_line(Vector2(x - h * 0.3, h), Vector2(x + h * 0.3, 0), Color(1, 1, 1, 0.22), w * 0.12)
 	var f := UI.font(900)

@@ -4,7 +4,7 @@ extends SidePage
 
 var _code_label: Label
 var _status: Label
-var _input: LineEdit
+var _code_input: LineEdit
 var _tc := 2
 const TCS := [["No clock", -1.0, 0.0], ["10 min", 600.0, 0.0], ["5 min", 300.0, 0.0], ["3 + 2", 180.0, 2.0]]
 
@@ -45,20 +45,20 @@ func build(c: VBoxContainer) -> void:
 	var jv := UI.vbox(10)
 	join_card.add_child(jv)
 	jv.add_child(UI.label("Join a room", 24, Color.WHITE, 900))
-	_input = LineEdit.new()
-	_input.placeholder_text = "CODE"
-	_input.max_length = 5
-	_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_input.custom_minimum_size = Vector2(0, 70)
-	_input.add_theme_font_size_override("font_size", 40)
-	_input.text_changed.connect(func(t):
+	_code_input = LineEdit.new()
+	_code_input.placeholder_text = "CODE"
+	_code_input.max_length = 5
+	_code_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_code_input.custom_minimum_size = Vector2(0, 70)
+	_code_input.add_theme_font_size_override("font_size", 40)
+	_code_input.text_changed.connect(func(t):
 		var up: String = t.to_upper()
 		if up != t:
-			var cp := _input.caret_column
-			_input.text = up
-			_input.caret_column = cp)
-	_input.text_submitted.connect(func(_t): _join())
-	jv.add_child(_input)
+			var cp := _code_input.caret_column
+			_code_input.text = up
+			_code_input.caret_column = cp)
+	_code_input.text_submitted.connect(func(_t): _join())
+	jv.add_child(_code_input)
 	var join_b := UI.button("Join", "info", "play", 64)
 	join_b.pressed.connect(_join)
 	jv.add_child(join_b)
@@ -90,7 +90,7 @@ func _host() -> void:
 
 
 func _join() -> void:
-	var code := _input.text.strip_edges().to_upper()
+	var code := _code_input.text.strip_edges().to_upper()
 	if code.length() != 5:
 		_status.text = "Codes have 5 characters."
 		Sfx.play("illegal")

@@ -272,6 +272,8 @@ static func avatar(text: String, color: Color, size: int = 56) -> Control:
 	s.set_border_width_all(3)
 	p.add_theme_stylebox_override("panel", s)
 	p.custom_minimum_size = Vector2(size, size)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var l := label(text, int(size * 0.5), Color("#15161c"), 900)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

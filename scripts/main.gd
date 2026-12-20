@@ -56,6 +56,55 @@ func _ready() -> void:
 	view.sync(ChessBoard.new(), true)
 	view.warmup()
 	show_menu()
+	if OS.has_feature("web"):
+		_install_web_hook()
+
+
+var _js_cb: JavaScriptObject
+
+
+## window.rcTest(cmd) lets browser automation drive and inspect the game.
+## Commands: "state", "bot <id> <w|b>", "move <uci>", "menu", "puzzles", "local".
+func _install_web_hook() -> void:
+	_js_cb = JavaScriptBridge.create_callback(func(args: Array):
+		var cmd := str(args[0]) if args.size() > 0 else "state"
+		var parts := cmd.split(" ", false)
+		match parts[0] if parts.size() > 0 else "state":
+			"bot":
+				start_bot(Bot.persona(parts[1]), 0 if parts.size() < 3 or parts[2] == "w" else 1, -1.0, 0.0)
+			"move":
+				var m := game.board.move_from_uci(parts[1])
+				if m and game.running:
+					game._on_move_input(ChessBoard.m_from(m), ChessBoard.m_to(m))
+			"menu":
+				show_menu()
+			"puzzles":
+				start_puzzles()
+			"local":
+				start_local(-1.0, 0.0)
+			"online":
+				show_online()
+			"host":
+				if screen is OnlineScreen:
+					screen._host()
+			"join":
+				if screen is OnlineScreen:
+					screen._code_input.text = parts[1]
+					screen._join()
+			"resign":
+				game.resign(game.local_color)
+		var sqpos := {}
+		if parts.size() > 1 and parts[0] == "sqpos":
+			# Square centre in CSS pixels, for synthetic taps.
+			var p := view.cam.unproject_position(BoardView.sq_pos(ChessBoard.sq_from_name(parts[1])) + Vector3(0, 0.3, 0))
+			var k := Vector2(get_window().size) / Vector2(get_window().content_scale_size)
+			var dpr: float = JavaScriptBridge.eval("window.devicePixelRatio", true)
+			sqpos = {"x": p.x * k.x / dpr, "y": p.y * k.y / dpr}
+		var st := {"sqpos": sqpos, "net": {"code": Net.code, "connected": Net.is_connected, "host": Net.is_host}, "clocks": game.clocks, "local_color": game.local_color, "engine": Brain.source_name(), "fps": Engine.get_frames_per_second(), "scale3d": _scale_3d,
+			"mode": game.mode, "running": game.running, "sans": game.sans, "fen": game.board.get_fen() if game.board else "",
+			"result": game.result, "screen": screen.get_class() if screen else ""}
+		JavaScriptBridge.get_interface("window").rcLast = JSON.stringify(st))
+	JavaScriptBridge.get_interface("window").rcTest = _js_cb
 
 
 func _vignette_tex() -> Texture2D:
@@ -82,8 +131,19 @@ func _on_resize() -> void:
 		return
 	_last_size = ws
 	var short := float(mini(ws.x, ws.y))
-	# Logical units across the short side: bigger UI on touch screens.
-	var base := 600.0 if touch else 780.0
+	# Logical units across the short side: bigger UI on touch screens,
+	# biggest on phones (short side under 600 CSS pixels).
+	var dpr := 1.0
+	if OS.has_feature("web"):
+		var v = JavaScriptBridge.eval("window.devicePixelRatio || 1", true)
+		dpr = maxf(1.0, float(v)) if v != null else 1.0
+	else:
+		dpr = maxf(1.0, DisplayServer.screen_get_scale())
+	var base := 780.0
+	if short / dpr < 600.0:
+		base = 540.0
+	elif touch:
+		base = 640.0
 	var s := maxf(short / base, 0.35)
 	win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
@@ -155,7 +215,9 @@ func _process(dt: float) -> void:
 			elif fps > 58.0 and _scale_3d < _scale_cap:
 				_scale_3d = minf(_scale_cap, _scale_3d + 0.05)
 				_apply_scale()
-	if _menu_spin and screen != null and screen.has_meta("menu"):
+	var spinning := _menu_spin and screen != null and screen.has_meta("menu")
+	view.fit_spin = spinning
+	if spinning:
 		view._t_yaw += dt * 4.0
 
 
@@ -281,6 +343,8 @@ var _online_host_white := true
 
 func start_online(host: bool, opp_name: String, opp_rating: int, base: float, inc: float, host_white: bool = true) -> void:
 	_online_host_white = host_white
+	if opp_name == "You" or opp_name.strip_edges() == "":
+		opp_name = "Friend"
 	var opp := {"kind": "remote", "name": opp_name, "rating": opp_rating, "color": "#60a5fa", "id": "remote"}
 	var me_white := host_white if host else not host_white
 	var players := [_me(), opp] if me_white else [opp, _me()]

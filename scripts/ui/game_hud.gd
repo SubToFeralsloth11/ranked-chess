@@ -122,7 +122,7 @@ func _place() -> void:
 	var top_card: PlayerCard = cards[bottom_color ^ 1]
 	var bot_card: PlayerCard = cards[bottom_color]
 	if main.portrait:
-		var card_h := 76.0
+		var card_h := maxf(80.0, maxf(top_card.get_combined_minimum_size().y, bot_card.get_combined_minimum_size().y))
 		top_card.position = Vector2(m, m)
 		top_card.size = Vector2(s.x - m * 2, card_h)
 		var top := get_node_or_null("Top") as Control
@@ -144,12 +144,13 @@ func _place() -> void:
 	else:
 		var w := clampf(s.x * 0.33, 330, 470)
 		var x := s.x - w - m
+		var ch := maxf(92.0, maxf(top_card.get_combined_minimum_size().y, bot_card.get_combined_minimum_size().y))
 		top_card.position = Vector2(x, m)
-		top_card.size = Vector2(w, 84)
-		bot_card.position = Vector2(x, s.y - m - 84)
-		bot_card.size = Vector2(w, 84)
-		panel.position = Vector2(x, m + 84 + 10)
-		panel.size = Vector2(w, s.y - (m + 84 + 10) * 2)
+		top_card.size = Vector2(w, ch)
+		bot_card.position = Vector2(x, s.y - m - ch)
+		bot_card.size = Vector2(w, ch)
+		panel.position = Vector2(x, m + ch + 10)
+		panel.size = Vector2(w, s.y - (m + ch + 10) * 2)
 		main.view.set_board_rect(Rect2(Vector2(m, m), Vector2(x - m * 2, s.y - m * 2)))
 
 
@@ -557,7 +558,8 @@ func _run_review(box: VBoxContainer, prog: ProgressBar, lab: Label, outcome: Str
 		return
 	var me := game.local_color
 	var sm := review.summary(me)
-	if game.mode != "local":
+	# Very short games (early resignations) say little about accuracy.
+	if game.mode != "local" and game.sans.size() >= 20:
 		Profile.record_accuracy(sm["accuracy"])
 		if outcome == "win" and sm["accuracy"] >= 90.0:
 			Profile.unlock("accurate")

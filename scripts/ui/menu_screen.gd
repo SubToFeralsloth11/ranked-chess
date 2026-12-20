@@ -188,7 +188,7 @@ func _daily_card() -> Control:
 		var prog := mini(Profile.quest_progress(q["id"]), q["goal"])
 		var done: bool = prog >= q["goal"]
 		var row := UI.hbox(10)
-		var mark := UI.label("✔" if done else "○", 22, UI.GOOD if done else UI.MUTED, 900)
+		var mark := UI.label("✔" if done else "☆", 22, UI.GOOD if done else UI.MUTED, 900)
 		mark.custom_minimum_size = Vector2(26, 0)
 		row.add_child(mark)
 		var l := UI.label(q["text"], 19, UI.MUTED if done else UI.TEXT, 700)

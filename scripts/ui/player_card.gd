@@ -128,8 +128,7 @@ func set_thinking(on: bool) -> void:
 
 
 func set_captures(text: String) -> void:
-	_caps.text = text
-	_caps.visible = text != ""
+	_caps.text = text if text != "" else " "
 
 
 func say(text: String) -> void:

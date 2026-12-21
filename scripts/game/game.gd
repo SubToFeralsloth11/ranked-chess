@@ -73,6 +73,7 @@ func setup(cfg: Dictionary, board_view: BoardView) -> void:
 		local_color = board.side
 	view.board = board
 	view.show_trays = mode != "puzzle"
+	view.set_stars(puzzle.get("stars", []))
 	view.show_legal = bool(Profile.setting("legal"))
 	view.anim_speed = float(Profile.setting("anim_speed"))
 	view.set_orientation(local_color if mode != "local" else board.side, false)
@@ -454,6 +455,16 @@ func remote_message(msg: Dictionary) -> void:
 # --- puzzles ----------------------------------------------------------------------
 
 func _puzzle_move(m: int, dropped: bool) -> void:
+	if puzzle.has("stars"):
+		_star_move(m, dropped)
+		return
+	if puzzle.get("any", false):
+		# Lesson step where every legal move is right (e.g. escape a check).
+		play_move(m, dropped)
+		running = false
+		_update_interactive()
+		puzzle_feedback.emit(true, true)
+		return
 	var expected: String = puzzle["moves"][puzzle_idx]
 	var u := ChessBoard.uci(m)
 	var ok := u == expected
@@ -497,8 +508,34 @@ func _puzzle_move(m: int, dropped: bool) -> void:
 	_update_interactive()
 
 
+## Lesson "collect the stars": the player's side moves again after every
+## move (the other side passes), and a move onto a star collects it.
+func _star_move(m: int, dropped: bool) -> void:
+	var to := ChessBoard.m_to(m)
+	_anim_wait = view.animate_move(m, "move", dropped)
+	board.make(m)
+	board.make_null()
+	view.set_last_move(ChessBoard.m_from(m), to)
+	running = false
+	_update_interactive()
+	var token := _token
+	var b := board
+	await get_tree().create_timer(_anim_wait * 0.8).timeout
+	if token != _token or b != board:
+		return
+	var got := view.collect_star(to)
+	var done := view.stars_left() == 0
+	running = not done
+	_update_interactive()
+	if got and not done:
+		Sfx.play("correct", -8.0, 0.0)
+	puzzle_feedback.emit(got, done)
+
+
 ## Plays the remaining solution automatically.
 func puzzle_show_solution() -> void:
+	if puzzle.has("stars") or puzzle.get("any", false):
+		return
 	running = false
 	_update_interactive()
 	puzzle_failed = true

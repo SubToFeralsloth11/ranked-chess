@@ -80,6 +80,13 @@ func _install_web_hook() -> void:
 				show_menu()
 			"puzzles":
 				start_puzzles()
+			"learn":
+				show_learn()
+			"lesson":
+				start_lesson(int(parts[1]))
+			"step":
+				if screen is LessonHud:
+					screen.load_step(int(parts[1]))
 			"local":
 				start_local(-1.0, 0.0)
 			"online":
@@ -100,7 +107,10 @@ func _install_web_hook() -> void:
 			var k := Vector2(get_window().size) / Vector2(get_window().content_scale_size)
 			var dpr: float = JavaScriptBridge.eval("window.devicePixelRatio", true)
 			sqpos = {"x": p.x * k.x / dpr, "y": p.y * k.y / dpr}
-		var st := {"sqpos": sqpos, "net": {"code": Net.code, "connected": Net.is_connected, "host": Net.is_host}, "clocks": game.clocks, "local_color": game.local_color, "engine": Brain.source_name(), "fps": Engine.get_frames_per_second(), "scale3d": _scale_3d,
+		var lesson := {}
+		if screen is LessonHud:
+			lesson = {"lesson": screen.lesson_idx, "step": screen.step_idx, "done": screen._done, "stars_left": view.stars_left(), "feedback": screen._feedback.text}
+		var st := {"lesson": lesson, "lessons_done": Lessons.done_count(), "sqpos": sqpos, "net": {"code": Net.code, "connected": Net.is_connected, "host": Net.is_host}, "clocks": game.clocks, "local_color": game.local_color, "engine": Brain.source_name(), "fps": Engine.get_frames_per_second(), "scale3d": _scale_3d,
 			"mode": game.mode, "running": game.running, "sans": game.sans, "fen": game.board.get_fen() if game.board else "",
 			"result": game.result, "screen": screen.get_class() if screen else ""}
 		JavaScriptBridge.get_interface("window").rcLast = JSON.stringify(st))
@@ -247,10 +257,20 @@ func _menu_board_rect() -> void:
 
 
 func show_menu() -> void:
+	_menu_board()
+	var m := MenuScreen.new(self)
+	m.set_meta("menu", true)
+	_set_screen(m)
+	_menu_board_rect.call_deferred()
+
+
+## Ends any game and puts the starting position back on the spinning board.
+func _menu_board() -> void:
 	game.abort()
 	Net.leave()
 	view.interactive = 0
 	view.clear_arrows()
+	view.set_stars([])
 	view.set_check(-1)
 	view.set_last_move(-1, -1)
 	if game.board == null or game.board.get_fen() != ChessBoard.START_FEN:
@@ -258,10 +278,6 @@ func show_menu() -> void:
 	view.set_orientation(ChessBoard.WHITE, true)
 	view._t_pitch = 40.0
 	view._t_zoom = 1.0
-	var m := MenuScreen.new(self)
-	m.set_meta("menu", true)
-	_set_screen(m)
-	_menu_board_rect.call_deferred()
 
 
 func show_bots() -> void:
@@ -290,6 +306,19 @@ func show_online() -> void:
 	s.set_meta("menu", true)
 	_set_screen(s)
 	_menu_board_rect.call_deferred()
+
+
+func show_learn() -> void:
+	_menu_board()
+	var s := LearnScreen.new(self)
+	s.set_meta("menu", true)
+	_set_screen(s)
+	_menu_board_rect.call_deferred()
+
+
+func start_lesson(i: int) -> void:
+	game.abort()
+	_set_screen(LessonHud.new(self, i))
 
 
 func show_ranked_queue() -> void:

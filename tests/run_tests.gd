@@ -26,6 +26,7 @@ func _ready() -> void:
 	test_bots()
 	test_ranks()
 	test_puzzles()
+	test_lessons()
 	test_review()
 	print("tests: %d passed, %d failed (%d ms)" % [passes, failures, Time.get_ticks_msec() - t0])
 	get_tree().quit(1 if failures > 0 else 0)
@@ -219,6 +220,70 @@ func test_puzzles() -> void:
 			check(b.status() == ChessBoard.Status.CHECKMATE, "puzzle %s ends in mate" % p["id"])
 			var res := e.analyze(p["fen"], 1, 3, 2000)
 			check(res["lines"][0]["mate"] == 1, "engine solves mate-in-1 puzzle %s" % p["id"])
+
+
+func test_lessons() -> void:
+	var mates := {"mate": true, "draws": true}
+	for l in Lessons.LIST:
+		for i in l["steps"].size():
+			var st: Dictionary = l["steps"][i]
+			var what := "lesson %s step %d" % [l["id"], i + 1]
+			var b := ChessBoard.new()
+			check(b.set_fen(st["fen"]), what + " fen parses")
+			match st["kind"]:
+				"moves":
+					var ok := true
+					for u in st["moves"]:
+						var m := b.move_from_uci(u)
+						if m == 0:
+							ok = false
+							break
+						b.make(m)
+					check(ok, what + " moves are legal")
+					if mates.has(l["id"]) and i == l["steps"].size() - 1 or l["id"] == "mate":
+						check(b.status() == ChessBoard.Status.CHECKMATE, what + " ends in checkmate")
+				"any":
+					check(b.in_check() and not b.legal_moves().is_empty(), what + " starts in an escapable check")
+				"stars":
+					for s in st["stars"]:
+						check(b.sq[ChessBoard.sq_from_name(s)] == 0, what + " star %s on an empty square" % s)
+					check(_stars_reachable(st["fen"], st["stars"]), what + " every star can be collected")
+				"info":
+					pass
+				_:
+					check(false, what + " unknown kind")
+	# Stalemate lesson really shows stalemate; its "careful" move really is a trap.
+	check(ChessBoard.new("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").status() == ChessBoard.Status.STALEMATE, "draws lesson shows stalemate")
+	var trap := ChessBoard.new("k7/8/1K6/8/8/8/8/2Q5 w - - 0 1")
+	trap.make(trap.move_from_uci("c1c7"))
+	check(trap.status() == ChessBoard.Status.STALEMATE, "draws lesson has a stalemate trap")
+
+
+## Breadth-first search over "move, then the other side passes" until every star is taken.
+func _stars_reachable(fen: String, stars: Array) -> bool:
+	var start := ChessBoard.new(fen)
+	var queue := [[start.get_fen(), stars.duplicate()]]
+	var seen := {}
+	var n := 0
+	while not queue.is_empty() and n < 20000:
+		var cur: Array = queue.pop_front()
+		n += 1
+		var b := ChessBoard.new(cur[0])
+		for m in b.legal_moves():
+			var left: Array = cur[1].duplicate()
+			left.erase(ChessBoard.sq_name(ChessBoard.m_to(m)))
+			if left.is_empty():
+				return true
+			b.make(m)
+			b.make_null()
+			var f := b.get_fen()
+			b.unmake_null()
+			b.unmake()
+			var key := f.split(" ")[0] + str(left)
+			if not seen.has(key):
+				seen[key] = true
+				queue.append([f, left])
+	return false
 
 
 func test_review() -> void:

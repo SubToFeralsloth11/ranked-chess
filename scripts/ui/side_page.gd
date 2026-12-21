@@ -31,7 +31,7 @@ func relayout() -> void:
 	var bg := UI.panel(Color(UI.BG, 0.82), 0, 0)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bg)
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	if main.portrait:

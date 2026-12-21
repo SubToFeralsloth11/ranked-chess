@@ -741,6 +741,61 @@ func show_arrow(a: int, b: int, color: Color) -> void:
 	mi.create_tween().tween_property(mi, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+# --- lesson stars -------------------------------------------------------------------
+
+var _stars := {}   # square -> Label3D
+
+
+## Floating gold stars for lessons. The player collects them by moving a piece there.
+func set_stars(squares: Array) -> void:
+	for s in _stars:
+		_stars[s].queue_free()
+	_stars.clear()
+	var i := 0
+	for name in squares:
+		var s := ChessBoard.sq_from_name(name)
+		var l := Label3D.new()
+		l.text = "★"
+		l.font = UI.font(900)
+		l.font_size = 160
+		l.pixel_size = 0.004
+		l.modulate = Color("#ffd23f")
+		l.outline_modulate = Color("#7a4b00")
+		l.outline_size = 22
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.shaded = false
+		l.double_sided = true
+		l.no_depth_test = false
+		l.position = sq_pos(s) + Vector3(0, 0.45, 0)
+		l.scale = Vector3.ZERO
+		add_child(l)
+		_stars[s] = l
+		var tw := l.create_tween()
+		tw.tween_interval(0.08 * i)
+		tw.tween_property(l, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		i += 1
+
+
+## Pops the star on square s. Returns true if there was one.
+func collect_star(s: int) -> bool:
+	var l: Label3D = _stars.get(s)
+	if l == null:
+		return false
+	_stars.erase(s)
+	_sparkle(l.position, Color("#ffd23f"))
+	var tw := l.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "scale", Vector3.ONE * 1.8, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", l.position.y + 0.9, 0.3)
+	tw.tween_property(l, "modulate:a", 0.0, 0.3).set_delay(0.05)
+	tw.chain().tween_callback(l.queue_free)
+	return true
+
+
+func stars_left() -> int:
+	return _stars.size()
+
+
 func clear_arrows() -> void:
 	for a in _arrows:
 		a.queue_free()
@@ -865,6 +920,9 @@ func _process(dt: float) -> void:
 		_shake = maxf(0.0, _shake - dt * 0.5)
 	if _check_sq >= 0:
 		_board_mat.set_shader_parameter("check_pulse", 0.5 + 0.5 * sin(_time * 6.0))
+	for s in _stars:
+		var st: Label3D = _stars[s]
+		st.position.y = 0.45 + sin(_time * 2.6 + s * 0.7) * 0.08
 	if _selected >= 0:
 		_board_mat.set_shader_parameter("sel_pulse", 0.5 + 0.5 * sin(_time * 4.0))
 		var n: Node3D = _pieces.get(_selected)

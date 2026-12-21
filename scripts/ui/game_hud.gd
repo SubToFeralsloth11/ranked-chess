@@ -76,7 +76,7 @@ func _build() -> void:
 		var bottom := UI.vbox(8)
 		bottom.name = "Bottom"
 		add_child(bottom)
-		var strip_scroll := ScrollContainer.new()
+		var strip_scroll := TouchScroll.new()
 		strip_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		strip_scroll.custom_minimum_size = Vector2(0, 40)
 		moves_strip = UI.hbox(4)
@@ -96,7 +96,7 @@ func _build() -> void:
 		var v := UI.vbox(10)
 		panel.add_child(v)
 		v.add_child(opening_label)
-		moves_scroll = ScrollContainer.new()
+		moves_scroll = TouchScroll.new()
 		moves_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		moves_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		moves_grid = GridContainer.new()
@@ -390,7 +390,12 @@ func _process(_dt: float) -> void:
 		cards[c].set_clock(game.clocks[c], timed)
 
 
-func _on_promotion(color: int) -> void:
+func _on_promotion(_color: int) -> void:
+	ask_promotion(main, game)
+
+
+## Piece picker for a pawn reaching the last rank. Also used by puzzles and lessons.
+static func ask_promotion(main, game: ChessGame) -> void:
 	var d := Dialog.new(main, "Promote to")
 	var row := UI.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

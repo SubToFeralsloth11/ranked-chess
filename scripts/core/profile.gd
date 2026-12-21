@@ -31,6 +31,7 @@ const ACHIEVEMENTS := {
 	"titan": ["Titan Tamer", "Draw or beat Titan."],
 	"mate_knight": ["Horse Power", "Deliver checkmate with a knight."],
 	"promote": ["Ascension", "Promote a pawn and win the game."],
+	"graduate": ["Graduate", "Finish every Learn Chess lesson."],
 }
 
 var data: Dictionary = {}
@@ -58,6 +59,7 @@ func defaults() -> Dictionary:
 		"puzzle_best_streak": 0,
 		"puzzle_done": {},
 		"beaten": {},
+		"lessons": {},
 		"stars": 0,
 		"owned": {"walnut": true, "tournament": true, "classic": true},
 		"theme": "walnut",

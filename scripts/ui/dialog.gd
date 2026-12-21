@@ -7,6 +7,7 @@ var card: PanelContainer
 var body: VBoxContainer
 var buttons: VBoxContainer
 var dim: ColorRect
+var scroll: TouchScroll
 
 
 func _init(m, title: String, text: String = "") -> void:
@@ -22,9 +23,13 @@ func _init(m, title: String, text: String = "") -> void:
 	add_child(center)
 	card = UI.panel(UI.PANEL, 24, 22)
 	center.add_child(card)
+	scroll = TouchScroll.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card.add_child(scroll)
 	body = UI.vbox(12)
 	body.custom_minimum_size = Vector2(minf(460, m.logical_size().x - 40), 0)
-	card.add_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	var t := UI.label(title, 30, Color.WHITE, 900)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -58,8 +63,17 @@ func open() -> void:
 	main.overlay.add_child(self)
 	dim.modulate.a = 0.0
 	dim.create_tween().tween_property(dim, "modulate:a", 1.0, 0.2)
+	_fit()
+	body.minimum_size_changed.connect(_fit)
 	await get_tree().process_frame
 	UI.pop_in(card)
+
+
+## Card grows with its content up to the screen height, then scrolls.
+func _fit() -> void:
+	var h := body.get_combined_minimum_size().y
+	var room: float = main.logical_size().y - 90.0
+	scroll.custom_minimum_size = Vector2(body.custom_minimum_size.x, minf(h, room))
 
 
 func close() -> void:

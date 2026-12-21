@@ -24,7 +24,7 @@ func relayout() -> void:
 	for c in get_children():
 		c.queue_free()
 	var s: Vector2 = main.logical_size()
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	if main.portrait:
@@ -148,6 +148,12 @@ func _play_buttons() -> Control:
 		b.pressed.connect(it[2])
 		grid.add_child(b)
 	v.add_child(grid)
+	var done := Lessons.done_count()
+	var total := Lessons.LIST.size()
+	var learn_text := "Learn Chess" if done == 0 else ("Learn Chess  %d/%d" % [done, total] if done < total else "Lessons  ✔")
+	var learn := UI.button(learn_text, "info" if done == 0 else "secondary", "book", 60)
+	learn.pressed.connect(main.show_learn)
+	v.add_child(learn)
 	var row := UI.hbox(12)
 	var prof := UI.button("Profile", "ghost", "chart", 56)
 	prof.size_flags_horizontal = Control.SIZE_EXPAND_FILL

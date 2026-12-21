@@ -1,13 +1,11 @@
 class_name PuzzleHud
-extends Control
+extends BoardSideHud
 ## Tactics trainer: rated puzzles near your puzzle rating, hints, streaks.
 
 static var _puzzles: Array = []
 
-var main
 var game: ChessGame
 var puzzle: Dictionary
-var panel: PanelContainer
 var _title: Label
 var _prompt: Label
 var _info: Label
@@ -18,7 +16,6 @@ var _buttons: HBoxContainer
 var _next: Button
 var _hint_step := 0
 var _counted := false
-var _built_portrait := -1
 
 
 static func all_puzzles() -> Array:
@@ -29,53 +26,24 @@ static func all_puzzles() -> Array:
 
 
 func _init(m) -> void:
-	main = m
+	super(m)
 	game = m.game
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _ready() -> void:
 	game.puzzle_feedback.connect(_on_feedback)
-	relayout()
+	super()
 
 
 func _exit_tree() -> void:
+	super()
 	if game.puzzle_feedback.is_connected(_on_feedback):
 		game.puzzle_feedback.disconnect(_on_feedback)
 
 
-func relayout() -> void:
-	var p := 1 if main.portrait else 0
-	if p != _built_portrait:
-		_built_portrait = p
-		_build()
-	var s: Vector2 = main.logical_size()
-	var m := 14.0
-	if main.portrait:
-		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		panel.offset_left = m
-		panel.offset_right = -m
-		panel.offset_bottom = -m
-		await get_tree().process_frame
-		await get_tree().process_frame
-		if not is_instance_valid(panel):
-			return
-		main.view.set_board_rect(Rect2(Vector2(0, m), Vector2(s.x, s.y - panel.size.y - m * 3)))
-	else:
-		var w := clampf(s.x * 0.33, 330, 470)
-		panel.position = Vector2(s.x - w - m, m)
-		panel.size = Vector2(w, s.y - m * 2)
-		main.view.set_board_rect(Rect2(Vector2(m, m), Vector2(s.x - w - m * 3, s.y - m * 2)))
-
-
-func _build() -> void:
-	for c in get_children():
-		c.queue_free()
-	panel = UI.panel(Color(UI.PANEL, 0.9), 22, 16)
-	add_child(panel)
+func _build(card: PanelContainer) -> void:
 	var v := UI.vbox(10)
-	panel.add_child(v)
+	card.add_child(v)
 	var head := UI.hbox(10)
 	var back := UI.icon_button("back", "Menu", 52, "ghost")
 	back.pressed.connect(main.show_menu)
@@ -97,14 +65,16 @@ func _build() -> void:
 	_info = UI.label("", 18, UI.MUTED, 700)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_info)
+	auto_hide.append(_info)
 	_lesson = UI.label("", 18, Color("#cfe3ff"), 700)
 	_lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_lesson)
+	auto_hide.append(_lesson)
 	if not main.portrait:
 		v.add_child(UI.spacer())
 	_buttons = UI.hbox(10)
 	v.add_child(_buttons)
-	var narrow: bool = not main.portrait and clampf(main.logical_size().x * 0.33, 330, 470) < 440
+	var narrow: bool = card_width() < 440
 	var hint := UI.button("" if narrow else "Hint", "secondary", "bulb", 60)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.pressed.connect(_hint)
